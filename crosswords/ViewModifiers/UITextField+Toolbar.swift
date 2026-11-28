@@ -46,8 +46,10 @@ extension UITextField {
         let attributedText = clueTitleLabel.attributedText
         var newAttributedString: NSMutableAttributedString
 
+        let emojiReplacedClueTitle = EmojiDatabase.shared.replaceShortcodes(in: clueTitle)
+
         do {
-            newAttributedString = try NSMutableAttributedString(AttributedString(markdown: clueTitle))
+            newAttributedString = try NSMutableAttributedString(AttributedString(markdown: emojiReplacedClueTitle))
         } catch {
             print("Failure in creating attributed text: \(error)")
             return

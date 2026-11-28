@@ -56,6 +56,8 @@
 		F37987402A7231DB00B42844 /* CrosswordResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = F379873F2A7231DB00B42844 /* CrosswordResponse.swift */; };
 		F38D69BD2EE4D10A001E6096 /* DataUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = F38D69BC2EE4D10A001E6096 /* DataUtils.swift */; };
 		F396923F2F20785900BBBDB3 /* TimeUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = F396923E2F20785500BBBDB3 /* TimeUtils.swift */; };
+		F3A890EF30BA770B00751585 /* EmojiDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3A890EE30BA76EA00751585 /* EmojiDatabase.swift */; };
+		F3A890F130BB749C00751585 /* emoji.json in Resources */ = {isa = PBXBuildFile; fileRef = F3A890F030BB749C00751585 /* emoji.json */; };
 		F3B1F0C02F65F38800612BA4 /* OnKeyPressUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B1F0BF2F65F37100612BA4 /* OnKeyPressUtils.swift */; };
 		F3B1F8832F285A3C0052682B /* GameCenterUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B1F8822F285A370052682B /* GameCenterUtils.swift */; };
 		F3B1F8852F287F3C0052682B /* FirebaseUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B1F8842F287F350052682B /* FirebaseUtils.swift */; };
@@ -115,6 +117,8 @@
 		F379873F2A7231DB00B42844 /* CrosswordResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrosswordResponse.swift; sourceTree = "<group>"; };
 		F38D69BC2EE4D10A001E6096 /* DataUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataUtils.swift; sourceTree = "<group>"; };
 		F396923E2F20785500BBBDB3 /* TimeUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeUtils.swift; sourceTree = "<group>"; };
+		F3A890EE30BA76EA00751585 /* EmojiDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiDatabase.swift; sourceTree = "<group>"; };
+		F3A890F030BB749C00751585 /* emoji.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = emoji.json; sourceTree = "<group>"; };
 		F3B1F0BF2F65F37100612BA4 /* OnKeyPressUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnKeyPressUtils.swift; sourceTree = "<group>"; };
 		F3B1F8822F285A370052682B /* GameCenterUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenterUtils.swift; sourceTree = "<group>"; };
 		F3B1F8842F287F350052682B /* FirebaseUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseUtils.swift; sourceTree = "<group>"; };
@@ -153,6 +157,7 @@
 		1C4FF2542501D061002BBE48 /* Utils */ = {
 			isa = PBXGroup;
 			children = (
+				F3A890EB30BA760200751585 /* emoji */,
 				1C3D87E7274976BA001A7591 /* ChangeFocusUtils.swift */,
 				1CBED35227BE10750051E83C /* ColorSchemeUtil.swift */,
 				F352635D2F12EAD80049F0B6 /* Constants.swift */,
@@ -273,6 +278,15 @@
 			path = SampleDataFiles;
 			sourceTree = "<group>";
 		};
+		F3A890EB30BA760200751585 /* emoji */ = {
+			isa = PBXGroup;
+			children = (
+				F3A890EE30BA76EA00751585 /* EmojiDatabase.swift */,
+				F3A890F030BB749C00751585 /* emoji.json */,
+			);
+			path = emoji;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -342,6 +356,7 @@
 				1C73207424C4F44200240AF8 /* Preview Assets.xcassets in Resources */,
 				1C73207124C4F44200240AF8 /* Assets.xcassets in Resources */,
 				F3B806CC2C3270B00087DE82 /* sampleData1.json in Resources */,
+				F3A890F130BB749C00751585 /* emoji.json in Resources */,
 				1C30E3A8289736FC00189562 /* sampleData.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -393,6 +408,7 @@
 				1C3D87EA2749ACFB001A7591 /* CrosswordTextFieldView.swift in Sources */,
 				1C59BF51278B6E3B0076F371 /* GameCenterListener.swift in Sources */,
 				F32398D32F24351800EDED49 /* DevOverridesUtils.swift in Sources */,
+				F3A890EF30BA770B00751585 /* EmojiDatabase.swift in Sources */,
 				1C958ABB284C0ADC00695B9B /* BannerModifier.swift in Sources */,
 				1C73208D24C688A800240AF8 /* CrosswordView.swift in Sources */,
 			);
