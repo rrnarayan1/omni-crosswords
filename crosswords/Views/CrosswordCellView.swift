@@ -21,6 +21,7 @@ struct CrosswordCellView: View, Equatable {
     var isErrorTrackingEnabled: Bool
     var isFocused: Bool
     var isHighlighted: Bool
+    var isExtraHighlighted: Bool
 
     static func == (lhs: CrosswordCellView, rhs: CrosswordCellView) -> Bool {
         if lhs.tag != rhs.tag {
@@ -31,6 +32,7 @@ struct CrosswordCellView: View, Equatable {
             || (lhs.receivedHelp != rhs.receivedHelp)
             || (lhs.isErrorTrackingEnabled != rhs.isErrorTrackingEnabled)
             || (lhs.boxWidth != rhs.boxWidth)
+            || (lhs.isExtraHighlighted != rhs.isExtraHighlighted)
         {
             return false
         }
@@ -118,6 +120,12 @@ struct CrosswordCellView: View, Equatable {
         } else if self.symbol >= 10000 {
             // signifies shaded cells
             return UIColor.gray
+        } else if self.isExtraHighlighted {
+            if self.colorScheme == .dark {
+                return UIColor.systemYellow.withAlphaComponent(0.5)
+            } else {
+                return UIColor.systemYellow.withAlphaComponent(0.4)
+            }
         } else {
             return self.colorScheme == .dark ? UIColor.systemGray2 : UIColor.systemBackground
         }

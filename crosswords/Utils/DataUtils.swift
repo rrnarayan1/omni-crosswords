@@ -35,6 +35,7 @@ class DataUtils {
         crossword.clueToTagsMap = DataUtils.buildClueToTagsMap(tagToCluesList: tagToCluesList!)
         crossword.entry = DataUtils.buildStarterEntry(symbols: symbols!)
         crossword.helpTracking = Array(repeating: false, count: symbols!.count)
+        crossword.clueToExtraHighlightMap = DataUtils.buildClueToExtraHighlightMap(clueMap: crossword.clues!, clueToTagsMap: crossword.clueToTagsMap!)
     }
 
     static func jsonToCrossword(crossword: Crossword, data: CrosswordResponse) {
@@ -61,6 +62,7 @@ class DataUtils {
         crossword.clueToTagsMap = DataUtils.buildClueToTagsMap(tagToCluesList: tagToCluesList)
         crossword.entry = DataUtils.buildStarterEntry(symbols: symbols)
         crossword.helpTracking = Array(repeating: false, count: symbols.count)
+        crossword.clueToExtraHighlightMap = DataUtils.buildClueToExtraHighlightMap(clueMap: crossword.clues!, clueToTagsMap: crossword.clueToTagsMap!)
     }
 
     static func buildSampleCrossword(crossword: Crossword, resourceName: String) {
@@ -94,6 +96,7 @@ class DataUtils {
                 crossword.clueToTagsMap = DataUtils.buildClueToTagsMap(tagToCluesList: tagToCluesList)
                 crossword.entry = DataUtils.buildStarterEntry(symbols: symbols)
                 crossword.helpTracking = Array(repeating: false, count: symbols.count)
+                crossword.clueToExtraHighlightMap = DataUtils.buildClueToExtraHighlightMap(clueMap: crossword.clues!, clueToTagsMap: crossword.clueToTagsMap!)
             } catch {
                 print(error.localizedDescription)
             }
@@ -136,5 +139,39 @@ class DataUtils {
             }
         }
         return clueToTagsMap
+    }
+
+    private static func buildClueToExtraHighlightMap(clueMap: [String: String], clueToTagsMap: [String: [Int]]) -> [String: [Int]] {
+        var clueToExtraHighlightMap: [String: [Int]] = [:]
+        for (clueId, clue) in clueMap {
+            clueToExtraHighlightMap[clueId] = []
+            DataUtils.extractClueReferences(clue: clue).forEach {
+                clueToExtraHighlightMap[clueId]?.append(contentsOf: clueToTagsMap[$0]!)
+            }
+        }
+        return clueToExtraHighlightMap
+    }
+
+    /**
+     Matches one or more "number-" groups joined by commas/and/&, ending with "Across" or "Down"
+     Examples matched:
+        "17-, 49-, and 69-Across"
+        "1- and 5-Down"
+        "12-, 14-Across"
+        "23-Down"
+     */
+    private static func extractClueReferences(clue: String) -> [String] {
+        let groupRegex = /\b(?<nums>(?:\d+\s*-\s*(?:,\s*)?(?:and\s+|&\s*)?)+)(?<dir>across|down)\b/
+            .ignoresCase()
+
+        var results: [String] = []
+        for match in clue.matches(of: groupRegex) {
+            let direction = match.dir.uppercased().first!
+            let numbers = match.nums.matches(of: /\d+/).map { String($0.output) }
+            for num in numbers {
+                results.append("\(num)\(direction)")
+            }
+        }
+        return results
     }
 }

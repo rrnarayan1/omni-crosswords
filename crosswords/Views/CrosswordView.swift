@@ -451,6 +451,7 @@ struct CrosswordGridView: View {
         let tag: Int = CrosswordUtils.getTagFromRowAndColNumbers(
             rowNum: rowNum, colNum: colNum,
             crossword: self.crossword)
+        let currentClueId: String = CrosswordUtils.getClueID(tag: self.focusedTag, crossword: self.crossword, goingAcross: self.goingAcross)
         return CrosswordCellView(
             value: self.crossword.entry![tag],
             correctValue: self.crossword.solution?[safe: tag],
@@ -463,6 +464,7 @@ struct CrosswordGridView: View {
             isErrorTrackingEnabled: self.isErrorTrackingEnabled,
             isFocused: self.focusedTag == tag,
             isHighlighted: self.highlighted.contains(tag),
+            isExtraHighlighted: self.crossword.clueToExtraHighlightMap?[currentClueId]?.contains(tag) ?? false
         )
         .equatable()
         .frame(width: self.boxWidth, height: self.boxWidth).id("cell" + String(tag))
