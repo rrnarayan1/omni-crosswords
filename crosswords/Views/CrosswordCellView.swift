@@ -47,9 +47,7 @@ struct CrosswordCellView: View, Equatable {
                     .font(.system(size: self.getFontSize()))
                     .padding(self.boxWidth / 30)
             }
-            if self.symbol >= 1000 && self.symbol < 10000 {
-                // 1000 means cell should be circled,
-                // 10000 means cell should be shaded
+            if self.hasCircle() {
                 Circle()
                     .stroke(lineWidth: 0.5)
                     .frame(width: self.boxWidth * 0.9)
@@ -57,7 +55,7 @@ struct CrosswordCellView: View, Equatable {
         }
         .overlay(alignment: .topLeading) {
             // clue number
-            if self.symbol % 1000 > 0 {
+            if self.hasClueNumber() {
                 Text(String(self.symbol % 1000))
                     .font(.system(size: self.boxWidth / 4))
                     .padding(self.boxWidth / 30)
@@ -89,43 +87,44 @@ struct CrosswordCellView: View, Equatable {
         if !self.isEditable() {
             // Block cell
             return UIColor.black
-        } else if self.isErrorTrackingEnabled && !self.value.isEmpty
-            && self.value != self.correctValue
-        {
+        } else if self.isErrorTrackingEnabled && !self.value.isEmpty && self.value != self.correctValue {
             // Error tracking is enabled and cell is incorrect
+            var baseAlpha = 0.4
+            baseAlpha += self.hasShade() ? 0.2 : 0.0
             if self.isHighlighted {
                 if self.isFocused {
-                    return UIColor.systemRed.withAlphaComponent(0.6)
+                    return UIColor.systemRed.withAlphaComponent(baseAlpha + 0.2)
                 } else {
-                    return UIColor.systemRed.withAlphaComponent(0.5)
+                    return UIColor.systemRed.withAlphaComponent(baseAlpha + 0.1)
                 }
             } else {
-                return UIColor.systemRed.withAlphaComponent(0.4)
+                return UIColor.systemRed.withAlphaComponent(baseAlpha)
             }
         } else if self.isHighlighted {
             // Highlighted cell
+            var baseAlpha = 0.2
+            baseAlpha += self.hasShade() ? 0.2 : 0.0
             if self.colorScheme == .dark {
                 if self.isFocused {
-                    return UIColor.systemBlue.withAlphaComponent(0.8)
+                    return UIColor.systemBlue.withAlphaComponent(baseAlpha + 0.6)
                 } else {
-                    return UIColor.systemBlue.withAlphaComponent(0.5)
+                    return UIColor.systemBlue.withAlphaComponent(baseAlpha + 0.3)
                 }
             } else {
                 if self.isFocused {
-                    return UIColor.systemBlue.withAlphaComponent(0.6)
+                    return UIColor.systemBlue.withAlphaComponent(baseAlpha + 0.4)
                 } else {
-                    return UIColor.systemBlue.withAlphaComponent(0.2)
+                    return UIColor.systemBlue.withAlphaComponent(baseAlpha)
                 }
             }
-        } else if self.symbol >= 10000 {
-            // signifies shaded cells
-            return UIColor.gray
         } else if self.isExtraHighlighted {
             if self.colorScheme == .dark {
                 return UIColor.systemYellow.withAlphaComponent(0.5)
             } else {
                 return UIColor.systemYellow.withAlphaComponent(0.4)
             }
+        } else if self.hasShade() {
+            return UIColor.systemGray
         } else {
             return self.colorScheme == .dark ? UIColor.systemGray2 : UIColor.systemBackground
         }
@@ -133,5 +132,19 @@ struct CrosswordCellView: View, Equatable {
 
     func isEditable() -> Bool {
         return self.value != "."
+    }
+
+    func hasCircle() -> Bool {
+        // 1000 means cell should be circled,
+        // 10000 means cell should be shaded
+        return self.symbol >= 1000 && self.symbol < 10000
+    }
+
+    func hasClueNumber() -> Bool {
+        return self.symbol % 1000 > 0
+    }
+
+    func hasShade() -> Bool {
+        return self.symbol >= 10000
     }
 }
