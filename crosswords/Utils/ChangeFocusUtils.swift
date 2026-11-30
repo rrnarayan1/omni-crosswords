@@ -156,22 +156,21 @@ struct ChangeFocusUtils {
         isHighlighted: Binding<[Int]>,
         checkCluesForwards: Bool, checkLoopingBack: Bool
     ) {
-        let currentTag = focusedTag.wrappedValue
-        let currentClueId = CrosswordUtils.getClueID(
-            tag: currentTag, crossword: crossword,
-            goingAcross: goingAcross.wrappedValue)
-        var loopBackInsideCurrentWord =
-            checkLoopingBack
-            ? userSettings.loopBackInsideUncompletedWord
-            : false
-
         if tag >= crossword.symbols!.count || crossword.tagToCluesMap?[tag] == nil
             || crossword.tagToCluesMap?[tag].count == 0 || !crossword.entry![tag].isEmpty
-            || tag % Int(crossword.length) == 0
+            || (tag % Int(crossword.length) == 0 && goingAcross.wrappedValue)
         {
-            // the cell at the tag is not a valid empty square
+            // the cell at the tag is not a valid empty square, or we're going across and new row
+            let currentTag = focusedTag.wrappedValue
             if userSettings.skipCompletedCells && !crossword.solved {
                 // skip to next uncompleted square. only makes sense if crossword isn't solved
+                let currentClueId = CrosswordUtils.getClueID(
+                    tag: currentTag, crossword: crossword,
+                    goingAcross: goingAcross.wrappedValue)
+                var loopBackInsideCurrentWord =
+                    checkLoopingBack
+                    ? userSettings.loopBackInsideUncompletedWord
+                    : false
                 var possibleTag: Int = tag
                 var oldTag: Int = currentTag
                 for _ in (1..<crossword.entry!.count) {
@@ -186,7 +185,8 @@ struct ChangeFocusUtils {
                         // if we're at a block, start checking the next clue
                         // if we're beyond the bounds of the puzzle, start checking next clue
                         // if we're going across, going backwards, and we're at the end of the row, go back a clue
-                        // if we're going to the start of the row, going across, and loopBack is true, we need to go to the start of the current clue instead
+                        // if we're going to the start of the row, going across, and loopBack is true, we need to go to the
+                        //    start of the current clue instead
                         if loopBackInsideCurrentWord {
                             possibleTag = crossword.clueToTagsMap![currentClueId]!.min()!
                             loopBackInsideCurrentWord = false
@@ -195,8 +195,8 @@ struct ChangeFocusUtils {
 
                         // If it's a valid cell, at the end of the row, going across, going backwards:
                         // check if the cell is empty before trying to go back a clue
-                        if crossword.tagToCluesMap?[possibleTag] != nil && (possibleTag + 1) % Int(crossword.length) == 0
-                            && goingAcross.wrappedValue && !checkCluesForwards
+                        if possibleTag < crossword.entry!.count && crossword.tagToCluesMap?[possibleTag] != nil
+                            && (possibleTag + 1) % Int(crossword.length) == 0 && goingAcross.wrappedValue && !checkCluesForwards
                         {
                             if crossword.entry![possibleTag].isEmpty {
                                 // if the possibleTag is empty, go there
@@ -210,12 +210,8 @@ struct ChangeFocusUtils {
 
                         let possibleNextClueId: String =
                             checkCluesForwards
-                            ? ChangeFocusUtils.getNextClueID(
-                                tag: oldTag, crossword: crossword,
-                                goingAcross: goingAcross)
-                            : ChangeFocusUtils.getPreviousClueID(
-                                tag: oldTag, crossword: crossword,
-                                goingAcross: goingAcross)
+                            ? ChangeFocusUtils.getNextClueID(tag: oldTag, crossword: crossword, goingAcross: goingAcross)
+                            : ChangeFocusUtils.getPreviousClueID(tag: oldTag, crossword: crossword, goingAcross: goingAcross)
                         possibleTag = crossword.clueToTagsMap![possibleNextClueId]!.min()!
                     } else if crossword.entry![possibleTag].isEmpty {
                         // if the possibleTag is empty, go there
@@ -240,15 +236,12 @@ struct ChangeFocusUtils {
             } else if tag >= crossword.symbols!.count || crossword.tagToCluesMap?[tag] == nil
                 || crossword.tagToCluesMap?[tag].count == 0
             {
-                // they don't want to skip completed cells, so when we're at the end of the puzzle/at a square, go to start of the next clue
+                // they don't want to skip completed cells, so when we're at the end of the puzzle/at a square,
+                // go to start of the next clue
                 let possibleNextClueId: String =
                     checkCluesForwards
-                    ? ChangeFocusUtils.getNextClueID(
-                        tag: currentTag, crossword: crossword,
-                        goingAcross: goingAcross)
-                    : ChangeFocusUtils.getPreviousClueID(
-                        tag: currentTag, crossword: crossword,
-                        goingAcross: goingAcross)
+                    ? ChangeFocusUtils.getNextClueID(tag: currentTag, crossword: crossword, goingAcross: goingAcross)
+                    : ChangeFocusUtils.getPreviousClueID(tag: currentTag, crossword: crossword, goingAcross: goingAcross)
                 let nextTag = crossword.clueToTagsMap![possibleNextClueId]!.min()!
                 ChangeFocusUtils.changeFocus(
                     tag: nextTag, crossword: crossword,
