@@ -179,17 +179,33 @@ struct ChangeFocusUtils {
                         || crossword.symbols![possibleTag] == -1
                         || crossword.tagToCluesMap?[possibleTag] == nil
                         || crossword.tagToCluesMap?[possibleTag].count == 0
-                        || ((possibleTag + 1) % Int(crossword.length) == 0 && !checkCluesForwards)
+                        || ((possibleTag + 1) % Int(crossword.length) == 0 && goingAcross.wrappedValue && !checkCluesForwards)
                         || (possibleTag % Int(crossword.length) == 0 && goingAcross.wrappedValue && loopBackInsideCurrentWord)
                     {
                         // if we're checking the end, start checking again from the start
                         // if we're at a block, start checking the next clue
                         // if we're beyond the bounds of the puzzle, start checking next clue
-                        // if we're going backwards and we've reached a clue that ends at the end of a row, go back a clue
+                        // if we're going across, going backwards, and we're at the end of the row, go back a clue
+                        // if we're going to the start of the row, going across, and loopBack is true, we need to go to the start of the current clue instead
                         if loopBackInsideCurrentWord {
                             possibleTag = crossword.clueToTagsMap![currentClueId]!.min()!
                             loopBackInsideCurrentWord = false
                             continue
+                        }
+
+                        // If it's a valid cell, at the end of the row, going across, going backwards:
+                        // check if the cell is empty before trying to go back a clue
+                        if crossword.tagToCluesMap?[possibleTag] != nil && (possibleTag + 1) % Int(crossword.length) == 0
+                            && goingAcross.wrappedValue && !checkCluesForwards
+                        {
+                            if crossword.entry![possibleTag].isEmpty {
+                                // if the possibleTag is empty, go there
+                                ChangeFocusUtils.changeFocus(
+                                    tag: possibleTag, crossword: crossword,
+                                    goingAcross: goingAcross, focusedTag: focusedTag,
+                                    isHighlighted: isHighlighted)
+                                return
+                            }
                         }
 
                         let possibleNextClueId: String =
