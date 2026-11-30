@@ -160,7 +160,7 @@ struct ChangeFocusUtils {
             || crossword.tagToCluesMap?[tag].count == 0 || !crossword.entry![tag].isEmpty
             || (tag % Int(crossword.length) == 0 && goingAcross.wrappedValue)
         {
-            // the cell at the tag is not a valid empty square, or we're going across and new row
+            // the cell at the tag is not a valid empty square, or we're going across and at a new row
             let currentTag = focusedTag.wrappedValue
             if userSettings.skipCompletedCells && !crossword.solved {
                 // skip to next uncompleted square. only makes sense if crossword isn't solved
