@@ -156,9 +156,11 @@ class DataUtils {
         "1- and 5-Down" -> ["1D","4D"]
         "12-, 14-Across" -> ["12A","14A"]
         "23-Down" -> ["23D"]
+        "23 Down" -> ["23D"]
+        "1 and 5 Across" -> ["1A" , "5A"]
      */
     private static func extractClueReferences(clue: String) -> [String] {
-        let groupRegex = /\b(?<nums>(?:\d+\s*-\s*(?:,\s*)?(?:and\s+|&\s*)?)+)(?<dir>across|down)\b/
+        let groupRegex = /\b(?<nums>(?:\d+\s*[\s-]\s*(?:,\s*)?(?:and\s+|&\s*)?)+)(?<dir>across|down)\b/
             .ignoresCase()
 
         var results: [String] = []
