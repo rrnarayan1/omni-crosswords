@@ -33,6 +33,7 @@ struct FirebaseUtils {
         let docRef: Query = db.collection("crosswords")
             .whereField("date", isGreaterThanOrEqualTo: lastDate)
             .whereField("crossword_outlet_name", in: subscriptions)
+            .order(by: "date", descending: true)
             .limit(to: 100)
 
         docRef.getDocuments { (querySnapshot, error) in
