@@ -138,7 +138,6 @@ extension UITextField {
         let clueTitleLabel = UITextView()
 
         clueTitleLabel.attributedText = NSAttributedString(string: "")
-        clueTitleLabel.backgroundColor = UIColor.clear
         clueTitleLabel.isEditable = false
         clueTitleLabel.allowsEditingTextAttributes = false
         clueTitleLabel.isSelectable = false
@@ -277,13 +276,17 @@ extension UITextField {
 
                 return [leftContainerButton, flexible, clueTitle, flexible, rightContainerButton]
             } else {
+                previousButton.frame.size.width = previousButtonWithSize.getWidth()
+                previousButton.frame.size.height = CGFloat(Constants.keybordToolbarHeight)
+                nextButton.frame.size.width = nextButtonWithSize.getWidth()
+                nextButton.frame.size.height = CGFloat(Constants.keybordToolbarHeight)
                 // for some reason in < iOS 18 the container groups don't work
                 switch clueCyclePlacement {
                 case 1:  // split
                     return [
-                        UIBarButtonItem(customView: previousButton), flexible,
-                        UIBarButtonItem(customView: solveButton), fixed, clueTitle,
-                        UIBarButtonItem(customView: speakClueButtonEnabled ? speakButton : toggleButton), flexible,
+                        UIBarButtonItem(customView: previousButton), fixed,
+                        UIBarButtonItem(customView: solveButton), flexible, clueTitle, flexible,
+                        UIBarButtonItem(customView: speakClueButtonEnabled ? speakButton : toggleButton), fixed,
                         UIBarButtonItem(customView: nextButton),
                     ]
                 case 2:  // right
