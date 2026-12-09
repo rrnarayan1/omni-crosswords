@@ -335,12 +335,14 @@ struct CrosswordView: View {
     }
 
     func showSettings() {
+        CrosswordUtils.saveGame(crossword: self.crossword, userSettings: self.userSettings)
         self.becomeFirstResponder = false
         self.focusedTag = -1
         self.highlighted = Array()
     }
 
     func goBack() {
+        CrosswordUtils.saveGame(crossword: self.crossword, userSettings: self.userSettings)
         self.becomeFirstResponder = false
         DispatchQueue.main.async {
             self.dismiss()
@@ -348,6 +350,7 @@ struct CrosswordView: View {
     }
 
     func pause() {
+        CrosswordUtils.saveGame(crossword: self.crossword, userSettings: self.userSettings)
         self.becomeFirstResponder = false
         self.isPaused = true
     }

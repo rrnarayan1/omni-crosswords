@@ -76,7 +76,6 @@ struct CrosswordUtils {
                 tag: tag, crossword: crossword, goingAcross: goingAcross,
                 focusedTag: focusedTag, isHighlighted: isHighlighted)
         }
-        CrosswordUtils.saveGame(crossword: crossword, userSettings: userSettings)
     }
 
     static func solutionHandler(

@@ -153,7 +153,6 @@ struct CrosswordTextFieldView: UIViewRepresentable {
                 // current cell has an entry, just clear it and stay here
                 self.parent.crossword.entry![focusedTag] = ""
                 self.parent.forceUpdate.toggle()
-                self.saveGame()
             } else {
                 // current cell is empty, so try to clear the previous cell
                 // no matter what, we're moving cells, so exit rebus mode
@@ -169,7 +168,6 @@ struct CrosswordTextFieldView: UIViewRepresentable {
                     // our current cell is empty and the previous one is valid,
                     // so clear that and go there
                     self.parent.crossword.entry![previousTag] = ""
-                    self.saveGame()
                     ChangeFocusUtils.changeFocus(
                         tag: previousTag, crossword: self.parent.crossword,
                         goingAcross: self.parent.$goingAcross,
@@ -242,7 +240,6 @@ struct CrosswordTextFieldView: UIViewRepresentable {
                         self.parent.crossword.helpTracking?[focusedTag] = true
                     }
                 }
-                self.saveGame()
             }
 
             if self.parent.crossword.entry == self.parent.crossword.solution {
@@ -258,12 +255,6 @@ struct CrosswordTextFieldView: UIViewRepresentable {
             }
 
             return false
-        }
-
-        func saveGame() {
-            CrosswordUtils.saveGame(
-                crossword: self.parent.crossword,
-                userSettings: self.parent.userSettings)
         }
 
         // checks settings and completed squares
