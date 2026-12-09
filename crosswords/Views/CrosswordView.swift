@@ -416,11 +416,14 @@ struct CrosswordGridView: View {
     var body: some View {
         let rows: [Int] = Array(0...Int(self.crossword.height) - 1)
         let cols: [Int] = Array(0...Int(self.crossword.length) - 1)
+        let currentClueId: String = CrosswordUtils.getClueID(tag: self.focusedTag, crossword: self.crossword, goingAcross: self.goingAcross)
+        let currentExtraHighlights: [Int]? = self.crossword.clueToExtraHighlightMap?[currentClueId]
         return VStack(spacing: 0) {
             ForEach(rows, id: \.self) { rowNum in
                 HStack(spacing: 0) {
                     ForEach(cols, id: \.self) { colNum in
-                        self.makeCellView(rowNum: rowNum, colNum: colNum)
+                        self.makeCellView(
+                            rowNum: rowNum, colNum: colNum, currentExtraHighlights: currentExtraHighlights)
                     }
                 }
                 .id("row" + String(rowNum))
@@ -447,11 +450,10 @@ struct CrosswordGridView: View {
         }
     }
 
-    func makeCellView(rowNum: Int, colNum: Int) -> some View {
+    func makeCellView(rowNum: Int, colNum: Int, currentExtraHighlights: [Int]?) -> some View {
         let tag: Int = CrosswordUtils.getTagFromRowAndColNumbers(
             rowNum: rowNum, colNum: colNum,
             crossword: self.crossword)
-        let currentClueId: String = CrosswordUtils.getClueID(tag: self.focusedTag, crossword: self.crossword, goingAcross: self.goingAcross)
         return CrosswordCellView(
             value: self.crossword.entry![tag],
             correctValue: self.crossword.solution?[safe: tag],
@@ -464,7 +466,7 @@ struct CrosswordGridView: View {
             isErrorTrackingEnabled: self.isErrorTrackingEnabled,
             isFocused: self.focusedTag == tag,
             isHighlighted: self.highlighted.contains(tag),
-            isExtraHighlighted: self.crossword.clueToExtraHighlightMap?[currentClueId]?.contains(tag) ?? false
+            isExtraHighlighted: currentExtraHighlights?.contains(tag) ?? false
         )
         .equatable()
         .frame(width: self.boxWidth, height: self.boxWidth).id("cell" + String(tag))

@@ -138,6 +138,7 @@ extension UITextField {
         let clueTitleLabel = UITextView()
 
         clueTitleLabel.attributedText = NSAttributedString(string: "")
+        clueTitleLabel.backgroundColor = UIColor.clear
         clueTitleLabel.isEditable = false
         clueTitleLabel.allowsEditingTextAttributes = false
         clueTitleLabel.isSelectable = false
