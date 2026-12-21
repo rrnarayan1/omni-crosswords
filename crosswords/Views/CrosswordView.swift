@@ -17,7 +17,6 @@ struct CrosswordView: View {
 
     @ObservedObject var crossword: Crossword
     @ObservedObject var userSettings: UserSettings
-    @StateObject var keyboardHeightHelper = KeyboardHeightHelper()
     @State var synthesizer = AVSpeechSynthesizer()
 
     @State var focusedTag: Int = -1
@@ -28,21 +27,11 @@ struct CrosswordView: View {
     @State var becomeFirstResponder: Bool = false
     @State var boxWidth: CGFloat = 0.0
     @State var viewWidth: CGFloat = 0.0
+    @State var viewHeight: CGFloat = 0.0
 
     @State var isZoomed: Bool = false
     @State var isRebusMode: Bool = false
     @State var isPaused: Bool = false
-
-    // height of components. does not include keyboard height
-    var componentHeights: CGFloat {
-        let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene
-        let window = windowScene?.windows.filter { $0.isKeyWindow }.first
-        let statusBarHeight = window?.windowScene?.statusBarManager?.statusBarFrame.height ?? 0
-        let crosswordHeight = self.getInitialBoxWidth() * CGFloat(self.crossword.height)
-        let barHeights: CGFloat = CGFloat(Constants.keybordToolbarHeight) + statusBarHeight
-
-        return barHeights + crosswordHeight - 10
-    }
 
     var displayTitle: String {
         let date = self.crossword.date ?? Date.init(timeIntervalSinceNow: TimeInterval(0))
@@ -220,6 +209,14 @@ struct CrosswordView: View {
                         self.boxWidth = self.getInitialBoxWidth()
                     }
                 }
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.size.height
+                } action: { newValue in
+                    if abs(self.viewHeight - newValue) > 1 {
+                        self.viewHeight = newValue
+                        self.boxWidth = self.getInitialBoxWidth()
+                    }
+                }
         }
         // custom back button added in leading toolbar view
         .navigationBarBackButtonHidden(true)
@@ -261,27 +258,35 @@ struct CrosswordView: View {
     func getInitialBoxWidth() -> CGFloat {
         let maxInitialSize: CGFloat = CGFloat(Constants.maxInitialCellSize)
         let defaultSize: CGFloat = self.viewWidth / CGFloat(self.crossword.length)
+        if self.userSettings.resizePuzzleToFit {
+            let availableHeight: CGFloat = self.viewHeight - self.getComponentHeights() - 3
+            let boxSizeByHeight: CGFloat = availableHeight / CGFloat(self.crossword.height)
+            return min(defaultSize, boxSizeByHeight, maxInitialSize)
+        }
         return min(defaultSize, maxInitialSize)
     }
 
     func zoom() {
         self.isZoomed.toggle()
         let initialWidth = self.getInitialBoxWidth()
-        self.boxWidth =
-            self.isZoomed
-            ? initialWidth * CGFloat(self.userSettings.zoomMagnificationLevel)
-            : initialWidth
+        self.boxWidth = self.isZoomed ? initialWidth * CGFloat(self.userSettings.zoomMagnificationLevel) : initialWidth
+    }
+
+    // Returns custom navigation bar height (if present) + keyboard toolbar height + footer height
+    func getComponentHeights() -> CGFloat {
+        let navigationBarHeight = self.showCustomToolbar() ? Constants.crosswordToolbarButtonSize : 0.0
+        return navigationBarHeight + CGFloat(Constants.keybordToolbarHeight) + 10
     }
 
     func shouldScroll() -> Bool {
-        let navigationBarHeight = self.showCustomToolbar() ? Constants.crosswordToolbarButtonSize : Constants.navigationBarHeight
-        let componentHeights =
-            self.componentHeights + navigationBarHeight
-            + self.keyboardHeightHelper.keyboardHeight
+        if self.userSettings.resizePuzzleToFit {
+            return false
+        }
+        let componentHeights = self.getComponentHeights() + self.getInitialBoxWidth() * CGFloat(self.crossword.height)
         //        print(componentHeights)
-        //        print(UIScreen.main.bounds.size.height)
+        //        print(UIScreen.screenHeight)
         //        print("")
-        return componentHeights > UIScreen.screenHeight
+        return componentHeights > self.viewHeight
     }
 
     func showSolution() {

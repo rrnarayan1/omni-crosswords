@@ -277,6 +277,10 @@ struct AdvancedSettingsView: View {
                 Toggle(isOn: self.$userSettings.speakClueButton) {
                     Text("Speak clue button")
                 }
+
+                Toggle(isOn: self.$userSettings.resizePuzzleToFit) {
+                    Text("Resize puzzle to fit (no scrolling)")
+                }
             }
             .padding(.trailing, 5)
         }

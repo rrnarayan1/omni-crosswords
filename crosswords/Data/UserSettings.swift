@@ -144,6 +144,12 @@ class UserSettings: ObservableObject {
         }
     }
 
+    @Published var resizePuzzleToFit: Bool {
+        didSet {
+            UserDefaults.standard.set(resizePuzzleToFit, forKey: "resizePuzzleToFit")
+        }
+    }
+
     @Published var user: User?
     @Published var useLocalMode: Bool
 
@@ -183,5 +189,6 @@ class UserSettings: ObservableObject {
         self.pictureInPictureMode = UserDefaults.standard.bool(forKey: "pictureInPictureMode")
         self.actionButtonsInToolbar = UserDefaults.standard.bool(forKey: "actionButtonsInToolbar")
         self.speakClueButton = UserDefaults.standard.bool(forKey: "speakClueButton")
+        self.resizePuzzleToFit = UserDefaults.standard.bool(forKey: "resizePuzzleToFit")
     }
 }
