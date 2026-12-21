@@ -204,9 +204,9 @@ struct CrosswordView: View {
                 } action: { newValue in
                     if abs(self.viewWidth - newValue) > 1 {
                         self.viewWidth = newValue
-                    }
-                    if !self.isZoomed {
-                        self.boxWidth = self.getInitialBoxWidth()
+                        if !self.isZoomed {
+                            self.boxWidth = self.getInitialBoxWidth()
+                        }
                     }
                 }
                 .onGeometryChange(for: CGFloat.self) { proxy in
