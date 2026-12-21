@@ -101,8 +101,7 @@ struct CrosswordView: View {
                         } else if newFocusedTag >= 0 && self.shouldScroll() {
                             let newRowNumber = CrosswordUtils.getRowNumberFromTag(
                                 tag: newFocusedTag,
-                                crossword:
-                                    self.crossword)
+                                crossword: self.crossword)
                             scrollreader.scrollTo("row" + String(newRowNumber), anchor: .center)
                         }
                     }
