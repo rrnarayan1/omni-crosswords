@@ -162,15 +162,12 @@ struct ChangeFocusUtils {
         {
             // the cell at the tag is not a valid empty square, or we're going across and at a new row
             let currentTag = focusedTag.wrappedValue
-            if userSettings.skipCompletedCells && !crossword.solved {
-                // skip to next uncompleted square. only makes sense if crossword isn't solved
+            if userSettings.skipCompletedCells && CrosswordUtils.getCrosswordProgress(crossword) < 1.0 {
+                // skip to next uncompleted square. only makes sense if crossword isn't complete
                 let currentClueId = CrosswordUtils.getClueID(
                     tag: currentTag, crossword: crossword,
                     goingAcross: goingAcross.wrappedValue)
-                var loopBackInsideCurrentWord =
-                    checkLoopingBack
-                    ? userSettings.loopBackInsideUncompletedWord
-                    : false
+                var loopBackInsideCurrentWord = checkLoopingBack ? userSettings.loopBackInsideUncompletedWord : false
                 var possibleTag: Int = tag
                 var oldTag: Int = currentTag
                 for _ in (1..<crossword.entry!.count) {
@@ -262,7 +259,7 @@ struct ChangeFocusUtils {
     }
 
     private static func getNextClueID(tag: Int, crossword: Crossword, goingAcross: Binding<Bool>) -> String {
-        let directionalLetter: String = goingAcross.wrappedValue == true ? "A" : "D"
+        var directionalLetter: String = goingAcross.wrappedValue ? "A" : "D"
         let currentClueID = CrosswordUtils.getClueID(
             tag: tag, crossword: crossword,
             goingAcross: goingAcross.wrappedValue)
@@ -274,8 +271,9 @@ struct ChangeFocusUtils {
             }
         }
         goingAcross.wrappedValue = !goingAcross.wrappedValue
+        directionalLetter = goingAcross.wrappedValue ? "A" : "D"
         for i in (1..<crossword.clues!.count) {
-            let trialClueID: String = String(i) + String(directionalLetter == "A" ? "D" : "A")
+            let trialClueID: String = String(i) + directionalLetter
             if crossword.clues?[trialClueID] != nil {
                 return trialClueID
             }

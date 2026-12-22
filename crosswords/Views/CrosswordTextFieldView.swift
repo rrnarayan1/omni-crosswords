@@ -211,14 +211,7 @@ struct CrosswordTextFieldView: UIViewRepresentable {
                 }
                 return false
             } else if string == "\t" {
-                // used for tab
-                self.parent.isRebusMode = false
-                ChangeFocusUtils.goToNextClue(
-                    focusedTag: self.parent.$focusedTag,
-                    crossword: self.parent.crossword,
-                    userSettings: self.parent.userSettings,
-                    goingAcross: self.parent.$goingAcross,
-                    isHighlighted: self.parent.$highlighted)
+                // used for tab, but handled in OnKeyPressUtils
                 return false
             }
 
