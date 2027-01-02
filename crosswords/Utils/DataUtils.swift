@@ -144,7 +144,7 @@ class DataUtils {
         for (clueId, clue) in clueMap {
             clueToExtraHighlightMap[clueId] = []
             DataUtils.extractClueReferences(clue: clue).forEach {
-                clueToExtraHighlightMap[clueId]?.append(contentsOf: clueToTagsMap[$0]!)
+                clueToExtraHighlightMap[clueId]?.append(contentsOf: clueToTagsMap[$0] ?? [])
             }
         }
         return clueToExtraHighlightMap
